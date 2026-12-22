@@ -1,7 +1,15 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
+
+
+
+
+
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
 
 type Product = {
   id: string;
@@ -29,7 +37,7 @@ export default function Home() {
     const fetchProducts = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/products"
+          `${API_URL}/api/products`
         );
 
         if (!response.ok) {
