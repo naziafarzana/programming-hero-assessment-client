@@ -33,7 +33,6 @@ type Order = {
 export default function SellerDashboard() {
   const router = useRouter();
   const [token, setToken] = useState("");
-  const [sellerId, setSellerId] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [name, setName] = useState("");
@@ -70,8 +69,6 @@ export default function SellerDashboard() {
       return;
     }
 
-    setSellerId(meData.user.id);
-
     setProducts(
       productsData.products.filter(
         (product: Product) => product.seller.id === meData.user.id
@@ -85,7 +82,7 @@ export default function SellerDashboard() {
     const authToken = localStorage.getItem("token");
 
     if (!authToken) {
-      router.push("/login");
+      router.push("/login?redirect=%2Fseller");
       return;
     }
 
@@ -157,6 +154,9 @@ export default function SellerDashboard() {
       return;
     }
 
+    setError("");
+    setMessage("");
+
     try {
       const response = await fetch(
         `${API_URL}/api/products/${productId}`,
@@ -180,6 +180,9 @@ export default function SellerDashboard() {
   }
 
   async function updateOrderStatus(orderId: string, status: string) {
+    setError("");
+    setMessage("");
+
     try {
       const response = await fetch(
         `${API_URL}/api/orders/${orderId}/status`,
@@ -206,14 +209,53 @@ export default function SellerDashboard() {
     }
   }
 
+  const totalProducts = products.length;
+  const totalOrders = orders.length;
+  const deliveredOrders = orders.filter(
+    (order) => order.status === "DELIVERED"
+  ).length;
+
   if (loading) return <main className="p-8">Loading dashboard...</main>;
 
   return (
-   <main className="mx-auto min-h-screen max-w-6xl space-y-10 bg-gray-50 p-6 text-gray-900">
+    <main className="mx-auto min-h-screen max-w-6xl space-y-10 bg-gray-50 p-6 text-gray-900">
       <h1 className="text-3xl font-bold">Seller Dashboard</h1>
 
       {error && <p className="text-red-600">{error}</p>}
       {message && <p className="text-green-700">{message}</p>}
+
+      <section>
+        <h2 className="mb-4 text-xl font-bold">Overview</h2>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-xl border bg-white p-6 shadow-sm">
+            <p className="text-sm font-medium text-gray-600">
+              Total Products
+            </p>
+            <p className="mt-2 text-3xl font-bold text-gray-900">
+              {totalProducts}
+            </p>
+          </div>
+
+          <div className="rounded-xl border bg-white p-6 shadow-sm">
+            <p className="text-sm font-medium text-gray-600">
+              Total Orders
+            </p>
+            <p className="mt-2 text-3xl font-bold text-gray-900">
+              {totalOrders}
+            </p>
+          </div>
+
+          <div className="rounded-xl border bg-white p-6 shadow-sm">
+            <p className="text-sm font-medium text-gray-600">
+              Delivered Orders
+            </p>
+            <p className="mt-2 text-3xl font-bold text-emerald-700">
+              {deliveredOrders}
+            </p>
+          </div>
+        </div>
+      </section>
 
       <section className="rounded-xl border bg-white p-6">
         <h2 className="mb-5 text-xl font-bold">
@@ -355,7 +397,9 @@ export default function SellerDashboard() {
                   className="rounded border p-2"
                   disabled={["DELIVERED", "CANCELLED"].includes(order.status)}
                 >
-                  <option value="PENDING" disabled>PENDING</option>
+                  <option value="PENDING" disabled>
+                    PENDING
+                  </option>
                   <option value="PROCESSING">PROCESSING</option>
                   <option value="SHIPPED">SHIPPED</option>
                   <option value="DELIVERED">DELIVERED</option>

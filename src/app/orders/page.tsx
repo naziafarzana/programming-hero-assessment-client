@@ -7,8 +7,6 @@ import { useRouter } from "next/navigation";
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-
-  
 type Order = {
   id: string;
   total: string | number;
@@ -68,7 +66,7 @@ export default function OrdersPage() {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        router.push("/login");
+        router.push("/login?redirect=%2Forders");
         return;
       }
 
@@ -148,7 +146,6 @@ export default function OrdersPage() {
                 key={order.id}
                 className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
               >
-                {/* Order header */}
                 <div className="flex items-start justify-between gap-4 border-b border-gray-200 pb-4">
                   <div className="min-w-0">
                     <h2 className="break-all text-base font-bold text-gray-900 sm:text-lg">
@@ -169,7 +166,6 @@ export default function OrdersPage() {
                   </span>
                 </div>
 
-                {/* Order items */}
                 <div className="space-y-3 py-4">
                   {order.items.map((item) => (
                     <div
@@ -194,7 +190,6 @@ export default function OrdersPage() {
                   ))}
                 </div>
 
-                {/* Total */}
                 <div className="flex items-center justify-between border-t border-gray-200 pt-4">
                   <span className="font-semibold text-gray-800">
                     Total
@@ -205,7 +200,6 @@ export default function OrdersPage() {
                   </span>
                 </div>
 
-                {/* Payment status */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-medium text-gray-700">
                     Payment

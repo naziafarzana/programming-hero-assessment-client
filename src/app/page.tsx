@@ -1,21 +1,17 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
-
-
-
-
-
+import Link from "next/link";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-
 
 type Product = {
   id: string;
   name: string;
   description: string;
-  price: number;
+  price: number | string;
   stock: number;
   imageUrl: string | null;
 };
@@ -27,17 +23,64 @@ type CartItem = {
   quantity: number;
 };
 
+type Pagination = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  const [search, setSearch] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [appliedFilters, setAppliedFilters] = useState({
+    search: "",
+    minPrice: "",
+    maxPrice: "",
+    sort: "newest",
+  });
+
+  const [pagination, setPagination] = useState<Pagination>({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0,
+  });
+
   useEffect(() => {
-    const fetchProducts = async () => {
+    async function fetchProducts() {
+      setLoading(true);
+      setError("");
+
       try {
+        const params = new URLSearchParams({
+          page: String(pagination.page),
+          limit: "10",
+          sortBy: appliedFilters.sort === "newest" ? "createdAt" : "price",
+          order: appliedFilters.sort === "price-low" ? "asc" : "desc",
+        });
+
+        if (appliedFilters.search) {
+          params.set("search", appliedFilters.search);
+        }
+
+        if (appliedFilters.minPrice) {
+          params.set("minPrice", appliedFilters.minPrice);
+        }
+
+        if (appliedFilters.maxPrice) {
+          params.set("maxPrice", appliedFilters.maxPrice);
+        }
+
         const response = await fetch(
-          `${API_URL}/api/products`
+          `${API_URL}/api/products?${params.toString()}`
         );
 
         if (!response.ok) {
@@ -46,22 +89,46 @@ export default function Home() {
 
         const data = await response.json();
         setProducts(data.products);
+        setPagination(data.pagination);
       } catch {
         setError("Could not load products. Please try again.");
       } finally {
         setLoading(false);
       }
-    };
+    }
 
     fetchProducts();
-  }, []);
+  }, [pagination.page, appliedFilters]);
+
+  function applyFilters(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (
+      (minPrice && Number(minPrice) < 0) ||
+      (maxPrice && Number(maxPrice) < 0) ||
+      (minPrice && maxPrice && Number(minPrice) > Number(maxPrice))
+    ) {
+      setError("Please enter a valid price range.");
+      return;
+    }
+
+    setError("");
+    setPagination((current) => ({ ...current, page: 1 }));
+    setAppliedFilters({ search, minPrice, maxPrice, sort });
+  }
 
   function addToCart(product: Product) {
+    if (product.stock < 1) {
+      setMessage("This product is out of stock.");
+      return;
+    }
+
     const savedCart = localStorage.getItem("cart");
     let cart: CartItem[] = [];
 
     try {
       cart = savedCart ? JSON.parse(savedCart) : [];
+      if (!Array.isArray(cart)) cart = [];
     } catch {
       cart = [];
     }
@@ -82,11 +149,6 @@ export default function Home() {
           : item
       );
     } else {
-      if (product.stock < 1) {
-        setMessage("This product is out of stock.");
-        return;
-      }
-
       cart.push({
         productId: product.id,
         name: product.name,
@@ -102,20 +164,20 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gray-50">
       <nav className="flex items-center justify-between bg-white px-6 py-5 shadow-sm">
-        <h1 className="text-2xl font-bold text-blue-600">
+        <Link href="/" className="text-2xl font-bold text-blue-600">
           ShopSphere
-        </h1>
+        </Link>
 
         <div className="flex gap-5 text-gray-700">
-          <a href="/">Home</a>
-          <a href="/cart">Cart</a>
-          <a href="/login">Login</a>
-          <a href="/register">Register</a>
+          <Link href="/">Home</Link>
+          <Link href="/cart">Cart</Link>
+          <Link href="/login">Login</Link>
+          <Link href="/register">Register</Link>
         </div>
       </nav>
 
       <section className="mx-auto max-w-6xl px-6 py-12">
-        <div className="mb-10 text-center">
+        <div className="mb-8 text-center">
           <h2 className="text-3xl font-bold text-gray-900">
             Explore Our Products
           </h2>
@@ -124,25 +186,69 @@ export default function Home() {
           </p>
         </div>
 
+        <form
+          onSubmit={applyFilters}
+          className="mb-8 grid grid-cols-1 gap-3 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-5"
+        >
+          <input
+            type="text"
+            placeholder="Search products..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          />
+
+          <input
+            type="number"
+            min="0"
+            placeholder="Minimum price"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          />
+
+          <input
+            type="number"
+            min="0"
+            placeholder="Maximum price"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          />
+
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          >
+            <option value="newest">Newest first</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+          </select>
+
+          <button
+            type="submit"
+            className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+          >
+            Apply Filters
+          </button>
+        </form>
+
         {message && (
-          <p className="mb-5 text-center text-green-700">
-            {message}
-          </p>
+          <p className="mb-5 text-center text-green-700">{message}</p>
         )}
 
         {loading && (
-          <p className="text-center text-gray-600">
-            Loading products...
-          </p>
+          <p className="text-center text-gray-600">Loading products...</p>
         )}
 
         {error && (
-          <p className="text-center text-red-600">{error}</p>
+          <p className="mb-5 text-center text-red-600">{error}</p>
         )}
 
         {!loading && !error && products.length === 0 && (
           <p className="text-center text-gray-600">
-            No products available.
+            No products found.
           </p>
         )}
 
@@ -152,21 +258,23 @@ export default function Home() {
               key={product.id}
               className="rounded-xl bg-white p-5 shadow-sm"
             >
-              {product.imageUrl ? (
-                <img
-                  src={product.imageUrl}
-                  alt={product.name}
-                  className="mb-4 h-48 w-full rounded-lg object-cover"
-                />
-              ) : (
-                <div className="mb-4 flex h-48 items-center justify-center rounded-lg bg-gray-100 text-gray-400">
-                  No Image
-                </div>
-              )}
+              <Link href={`/products/${product.id}`}>
+                {product.imageUrl ? (
+                  <img
+                    src={product.imageUrl}
+                    alt={product.name}
+                    className="mb-4 h-48 w-full rounded-lg object-cover"
+                  />
+                ) : (
+                  <div className="mb-4 flex h-48 items-center justify-center rounded-lg bg-gray-100 text-gray-400">
+                    No Image
+                  </div>
+                )}
 
-              <h3 className="text-lg font-semibold text-gray-900">
-                {product.name}
-              </h3>
+                <h3 className="text-lg font-semibold text-gray-900 hover:text-blue-600">
+                  {product.name}
+                </h3>
+              </Link>
 
               <p className="mt-2 text-sm text-gray-600">
                 {product.description}
@@ -182,16 +290,57 @@ export default function Home() {
                 </span>
               </div>
 
+              <Link
+                href={`/products/${product.id}`}
+                className="mt-4 block w-full rounded-lg border border-blue-600 px-4 py-2 text-center font-semibold text-blue-600 hover:bg-blue-50"
+              >
+                View Details
+              </Link>
+
               <button
                 onClick={() => addToCart(product)}
                 disabled={product.stock < 1}
-                className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
+                className="mt-2 w-full rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
               >
                 {product.stock < 1 ? "Out of Stock" : "Add to Cart"}
               </button>
             </div>
           ))}
         </div>
+
+        {!loading && pagination.totalPages > 1 && (
+          <div className="mt-10 flex items-center justify-center gap-5">
+            <button
+              disabled={pagination.page <= 1}
+              onClick={() =>
+                setPagination((current) => ({
+                  ...current,
+                  page: current.page - 1,
+                }))
+              }
+              className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 disabled:opacity-40"
+            >
+              Previous
+            </button>
+
+            <span className="text-sm text-gray-700">
+              Page {pagination.page} of {pagination.totalPages}
+            </span>
+
+            <button
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() =>
+                setPagination((current) => ({
+                  ...current,
+                  page: current.page + 1,
+                }))
+              }
+              className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </section>
     </main>
   );

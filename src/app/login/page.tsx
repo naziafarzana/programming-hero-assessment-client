@@ -16,9 +16,22 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   function redirectByRole(role: string) {
-    if (role === "ADMIN") router.push("/admin");
-    else if (role === "SELLER") router.push("/seller");
-    else router.push("/");
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get("redirect");
+
+    if (role === "ADMIN") {
+      router.push("/admin");
+    } else if (role === "SELLER") {
+      router.push("/seller");
+    } else if (role === "CUSTOMER") {
+      if (redirect === "/cart" || redirect === "/orders") {
+        router.push(redirect);
+      } else {
+        router.push("/customer");
+      }
+    } else {
+      router.push("/");
+    }
   }
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
@@ -130,7 +143,9 @@ export default function LoginPage() {
 
         <div className="my-6 flex items-center gap-3">
           <div className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs font-medium text-gray-500">OR CONTINUE WITH</span>
+          <span className="text-xs font-medium text-gray-500">
+            OR CONTINUE WITH
+          </span>
           <div className="h-px flex-1 bg-gray-200" />
         </div>
 

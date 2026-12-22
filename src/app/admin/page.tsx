@@ -7,8 +7,6 @@ import { useRouter } from "next/navigation";
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-
-  
 type User = {
   id: string;
   name: string;
@@ -87,11 +85,7 @@ export default function AdminDashboard() {
     const ordersData = await ordersResponse.json();
     const statsData = await statsResponse.json();
 
-    if (
-      !usersResponse.ok ||
-      !ordersResponse.ok ||
-      !statsResponse.ok
-    ) {
+    if (!usersResponse.ok || !ordersResponse.ok || !statsResponse.ok) {
       throw new Error("Could not load admin dashboard");
     }
 
@@ -104,7 +98,7 @@ export default function AdminDashboard() {
     const authToken = localStorage.getItem("token");
 
     if (!authToken) {
-      router.push("/login");
+      router.push("/login?redirect=%2Fadmin");
       return;
     }
 
@@ -191,7 +185,6 @@ export default function AdminDashboard() {
       {error && <p className="text-red-700">{error}</p>}
       {message && <p className="text-green-800">{message}</p>}
 
-      {/* Dashboard Statistics */}
       <section>
         <h2 className="mb-4 text-2xl font-bold">
           Dashboard Statistics
@@ -217,7 +210,6 @@ export default function AdminDashboard() {
                 <p className="text-sm font-medium text-gray-700">
                   {label}
                 </p>
-
                 <p className="mt-2 text-2xl font-bold text-gray-900">
                   {value}
                 </p>
@@ -227,11 +219,8 @@ export default function AdminDashboard() {
         )}
       </section>
 
-      {/* User Management */}
       <section>
-        <h2 className="mb-4 text-2xl font-bold">
-          User Management
-        </h2>
+        <h2 className="mb-4 text-2xl font-bold">User Management</h2>
 
         <div className="overflow-x-auto rounded-xl border border-gray-300 bg-white shadow-sm">
           <table className="w-full text-left">
@@ -244,13 +233,11 @@ export default function AdminDashboard() {
                 <th className="p-4">Actions</th>
               </tr>
             </thead>
-
             <tbody>
               {users.map((user) => (
                 <tr key={user.id} className="border-t border-gray-200">
                   <td className="p-4 font-medium">{user.name}</td>
                   <td className="p-4">{user.email}</td>
-
                   <td className="p-4">
                     <select
                       value={user.role}
@@ -264,7 +251,6 @@ export default function AdminDashboard() {
                       <option value="ADMIN">ADMIN</option>
                     </select>
                   </td>
-
                   <td className="p-4">
                     <span
                       className={
@@ -276,7 +262,6 @@ export default function AdminDashboard() {
                       {user.isBlocked ? "Blocked" : "Active"}
                     </span>
                   </td>
-
                   <td className="p-4">
                     <button
                       onClick={() => toggleBlock(user)}
@@ -296,7 +281,6 @@ export default function AdminDashboard() {
         </div>
       </section>
 
-      {/* All Orders and Payments */}
       <section>
         <h2 className="mb-4 text-2xl font-bold">
           All Orders & Payments
@@ -315,16 +299,13 @@ export default function AdminDashboard() {
                   <h3 className="font-bold">
                     Order #{order.id.slice(0, 8)}
                   </h3>
-
                   <p className="mt-1 text-sm text-gray-700">
                     Customer: {order.customer.name} ({order.customer.email})
                   </p>
-
                   <p className="mt-1 text-sm text-gray-700">
                     Date: {new Date(order.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-
                 <span className="h-fit rounded-lg bg-blue-100 px-3 py-2 font-semibold text-blue-900">
                   {order.status}
                 </span>
@@ -342,18 +323,15 @@ export default function AdminDashboard() {
                 <p className="font-bold">
                   Order Total: ৳{Number(order.total).toLocaleString()}
                 </p>
-
                 <p className="mt-2">
                   Payment Status:{" "}
                   <span className="font-semibold text-gray-900">
                     {order.payment?.status || "N/A"}
                   </span>
                 </p>
-
                 <p className="mt-1 text-sm text-gray-700">
                   Provider: {order.payment?.provider || "N/A"}
                 </p>
-
                 <p className="mt-1 text-sm text-gray-700">
                   Transaction ID: {order.payment?.transactionId || "N/A"}
                 </p>

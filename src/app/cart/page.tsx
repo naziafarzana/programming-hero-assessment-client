@@ -57,9 +57,9 @@ export default function CartPage() {
     const token = localStorage.getItem("token");
 
     if (!token) {
-      router.push("/login");
-      return;
-    }
+  router.push("/login?redirect=%2Fcart");
+  return;
+}
 
     if (items.length === 0) return;
 
