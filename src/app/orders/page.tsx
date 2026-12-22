@@ -31,20 +31,15 @@ function getStatusStyle(status: string) {
     case "PAID":
     case "DELIVERED":
       return "bg-emerald-100 text-emerald-800 border border-emerald-300";
-
     case "PROCESSING":
       return "bg-blue-100 text-blue-800 border border-blue-300";
-
     case "SHIPPED":
       return "bg-indigo-100 text-indigo-800 border border-indigo-300";
-
     case "PENDING":
       return "bg-amber-100 text-amber-800 border border-amber-300";
-
     case "CANCELLED":
     case "FAILED":
       return "bg-red-100 text-red-800 border border-red-300";
-
     default:
       return "bg-gray-100 text-gray-800 border border-gray-300";
   }
@@ -60,6 +55,8 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [deletingOrderId, setDeletingOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -96,6 +93,55 @@ export default function OrdersPage() {
     fetchOrders();
   }, [router]);
 
+  const handleDeleteOrder = async (orderId: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this cancelled order?"
+    );
+
+    if (!confirmed) return;
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      router.push("/login?redirect=%2Forders");
+      return;
+    }
+
+    setDeletingOrderId(orderId);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/orders/my-orders/${orderId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to delete order");
+      }
+
+      setOrders((currentOrders) =>
+        currentOrders.filter((order) => order.id !== orderId)
+      );
+
+      setMessage("Cancelled order deleted successfully.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete order"
+      );
+    } finally {
+      setDeletingOrderId(null);
+    }
+  };
+
   if (loading) {
     return (
       <main className="min-h-screen bg-gray-50 px-4 py-12">
@@ -104,7 +150,7 @@ export default function OrdersPage() {
     );
   }
 
-  if (error) {
+  if (error && orders.length === 0) {
     return (
       <main className="min-h-screen bg-gray-50 px-4 py-12">
         <p className="text-center font-medium text-red-700">{error}</p>
@@ -122,6 +168,18 @@ export default function OrdersPage() {
         <p className="mb-8 text-gray-600">
           View your order history and payment details.
         </p>
+
+        {message && (
+          <p className="mb-4 rounded-lg bg-emerald-100 px-4 py-3 text-sm font-medium text-emerald-800">
+            {message}
+          </p>
+        )}
+
+        {error && (
+          <p className="mb-4 rounded-lg bg-red-100 px-4 py-3 text-sm font-medium text-red-800">
+            {error}
+          </p>
+        )}
 
         {orders.length === 0 ? (
           <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
@@ -213,6 +271,20 @@ export default function OrdersPage() {
                     {order.payment?.status || "Not available"}
                   </span>
                 </div>
+
+                {order.status === "CANCELLED" && (
+                  <div className="mt-4 flex justify-end border-t border-gray-200 pt-4">
+                    <button
+                      onClick={() => handleDeleteOrder(order.id)}
+                      disabled={deletingOrderId === order.id}
+                      className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {deletingOrderId === order.id
+                        ? "Deleting..."
+                        : "Delete Order"}
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
