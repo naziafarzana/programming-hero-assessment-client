@@ -30,11 +30,20 @@ type Pagination = {
   totalPages: number;
 };
 
+type AuthUser = {
+  role: string;
+  name?: string;
+  email?: string;
+};
+
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
   const [search, setSearch] = useState("");
   const [minPrice, setMinPrice] = useState("");
@@ -53,6 +62,41 @@ export default function Home() {
     total: 0,
     totalPages: 0,
   });
+
+  // Check login status when the homepage loads.
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const savedUser = localStorage.getItem("user");
+
+    if (token && savedUser) {
+      try {
+        const parsedUser: AuthUser = JSON.parse(savedUser);
+        setAuthUser(parsedUser);
+      } catch {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        setAuthUser(null);
+      }
+    } else {
+      setAuthUser(null);
+    }
+
+    setAuthChecked(true);
+  }, []);
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    setAuthUser(null);
+    window.location.href = "/";
+  }
+
+  function getDashboardLink() {
+    if (authUser?.role === "ADMIN") return "/admin";
+    if (authUser?.role === "SELLER") return "/seller";
+    return "/customer";
+  }
 
   useEffect(() => {
     async function fetchProducts() {
@@ -168,11 +212,44 @@ export default function Home() {
           ShopSphere
         </Link>
 
-        <div className="flex gap-5 text-gray-700">
-          <Link href="/">Home</Link>
-          <Link href="/cart">Cart</Link>
-          <Link href="/login">Login</Link>
-          <Link href="/register">Register</Link>
+        <div className="flex items-center gap-5 text-gray-700">
+          <Link href="/" className="hover:text-blue-600">
+            Home
+          </Link>
+
+          <Link href="/cart" className="hover:text-blue-600">
+            Cart
+          </Link>
+
+          {authChecked && (
+            authUser ? (
+              <>
+                <Link
+                  href={getDashboardLink()}
+                  className="hover:text-blue-600"
+                >
+                  Dashboard
+                </Link>
+
+                <button
+  onClick={handleLogout}
+  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 hover:text-gray-900"
+>
+  Logout
+</button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="hover:text-blue-600">
+                  Login
+                </Link>
+
+                <Link href="/register" className="hover:text-blue-600">
+                  Register
+                </Link>
+              </>
+            )
+          )}
         </div>
       </nav>
 
