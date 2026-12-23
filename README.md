@@ -2,10 +2,12 @@
 
 ShopSphere is a full-stack small business store application built with Next.js. Customers can browse products, manage their cart, complete online checkout, and track orders. Sellers manage their own products and orders, while administrators manage users and monitor store activity.
 
+
 ## Live Application
 
-- Frontend: [Add deployed Vercel URL]
-- Backend API: [Add deployed Render URL]
+- Frontend: https://programming-hero-assessment-client.vercel.app/
+- Backend API: https://shopsphere-api-b0hi.onrender.com/
+
 
 ## User Roles
 
@@ -80,15 +82,17 @@ The token is stored in browser localStorage for this project. This keeps authent
 
 [ShopSphere Server](https://github.com/naziafarzana/programming-hero-assessment-server)
 
+
 ## Test Accounts
 
-Add the deployed test account credentials here after creating and verifying the production accounts.
+The following production test accounts are available for evaluation:
 
-- Customer: [Production customer email]
-- Seller: [Production seller email]
-- Admin: [Production admin email]
+- Customer: demo.customer@test.com
+- Seller: seller@test.com
+- Admin: test1@gmail.com
 
-Do not publish real passwords or private secrets in this README.
+Test passwords will be provided separately in the assessment submission.
+
 
 ## Project Decision
 
