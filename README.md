@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ShopSphere — Client
 
-## Getting Started
+ShopSphere is a full-stack small business store application built with Next.js. Customers can browse products, manage their cart, complete online checkout, and track orders. Sellers manage their own products and orders, while administrators manage users and monitor store activity.
 
-First, run the development server:
+## Live Application
+
+- Frontend: [Add deployed Vercel URL]
+- Backend API: [Add deployed Render URL]
+
+## User Roles
+
+- **Customer:** Browse and search products, filter and sort listings, add products to cart, pay online, view order history, and delete eligible cancelled orders.
+- **Seller:** Create, view, update, and delete own products; view and update eligible orders.
+- **Admin:** View dashboard statistics, manage users and roles, block users, and monitor all products, orders, and payments.
+
+## Main Features
+
+- Email/password registration and login.
+- Google authentication.
+- Role-based dashboards and navigation.
+- Product details, search, filtering, sorting, and pagination.
+- Shopping cart and checkout.
+- SSLCommerz sandbox payment integration.
+- Customer order history and payment status.
+- Seller product and order management.
+- Admin user and store management.
+- Responsive interface with loading and error feedback.
+
+## Technology Stack
+
+- Next.js 16
+- React
+- TypeScript
+- Tailwind CSS
+- React OAuth Google
+- Express REST API
+- PostgreSQL
+
+## Local Setup
+
+### Requirements
+- Node.js
+- npm
+- Running ShopSphere backend
+
+### Installation
+
+```bash
+npm install
+```
+
+Create `.env.local` in the client root:
+
+```env
+NEXT_PUBLIC_API_URL="http://localhost:5000"
+NEXT_PUBLIC_GOOGLE_CLIENT_ID="your_google_oauth_client_id"
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Production Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+```
 
-## Learn More
+## Authentication and Token Storage
 
-To learn more about Next.js, take a look at the following resources:
+The client receives a JWT from the backend after successful authentication and uses it when calling protected API endpoints.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The token is stored in browser localStorage for this project. This keeps authentication available across page reloads, but localStorage is accessible to JavaScript, so it is more exposed to token theft if an XSS vulnerability exists. A production system could use secure, HttpOnly cookies to reduce that exposure.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Backend Repository
 
-## Deploy on Vercel
+[ShopSphere Server](https://github.com/naziafarzana/programming-hero-assessment-server)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Test Accounts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Add the deployed test account credentials here after creating and verifying the production accounts.
+
+- Customer: [Production customer email]
+- Seller: [Production seller email]
+- Admin: [Production admin email]
+
+Do not publish real passwords or private secrets in this README.
+
+## Project Decision
+
+ShopSphere was selected to demonstrate a practical small-business e-commerce workflow, including three distinct user roles, ownership-based access control, database-backed CRUD operations, and a verified online payment flow.
