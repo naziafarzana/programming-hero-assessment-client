@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 type AuthUser = {
   role: string;
@@ -14,7 +13,6 @@ type AuthUser = {
 export default function Navbar() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const pathname = usePathname();
 
   useEffect(() => {
     function checkAuth() {
@@ -23,8 +21,7 @@ export default function Navbar() {
 
       if (token && savedUser) {
         try {
-          const parsedUser: AuthUser = JSON.parse(savedUser);
-          setAuthUser(parsedUser);
+          setAuthUser(JSON.parse(savedUser));
         } catch {
           localStorage.removeItem("token");
           localStorage.removeItem("user");
@@ -38,7 +35,13 @@ export default function Navbar() {
     }
 
     checkAuth();
-  }, [pathname]);
+
+    window.addEventListener("auth-change", checkAuth);
+
+    return () => {
+      window.removeEventListener("auth-change", checkAuth);
+    };
+  }, []);
 
   function getDashboardLink() {
     if (authUser?.role === "ADMIN") return "/admin";
@@ -50,6 +53,7 @@ export default function Navbar() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setAuthUser(null);
+    window.dispatchEvent(new Event("auth-change"));
     window.location.href = "/";
   }
 
@@ -71,10 +75,7 @@ export default function Navbar() {
         {authChecked && (
           authUser ? (
             <>
-              <Link
-                href={getDashboardLink()}
-                className="hover:text-blue-600"
-              >
+              <Link href={getDashboardLink()} className="hover:text-blue-600">
                 Dashboard
               </Link>
 
