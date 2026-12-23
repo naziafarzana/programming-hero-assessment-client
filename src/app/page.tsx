@@ -207,7 +207,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <nav className="flex items-center justify-between bg-white px-6 py-5 shadow-sm">
+      {/* <nav className="flex items-center justify-between bg-white px-6 py-5 shadow-sm">
         <Link href="/" className="text-2xl font-bold text-blue-600">
           ShopSphere
         </Link>
@@ -251,7 +251,7 @@ export default function Home() {
             )
           )}
         </div>
-      </nav>
+      </nav> */}
 
       <section className="mx-auto max-w-6xl px-6 py-12">
         <div className="mb-8 text-center">
